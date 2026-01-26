@@ -5,7 +5,8 @@ export enum QLTool {
     STREAMER = 'streamer',
     ALIAS_ADDER = 'alias_adder',
     TOP_COMP = 'top_comp',
-    BIS = 'bis'
+    BIS = 'bis',
+    TRANSITIONS = 'transitions'
 }
 
 // If you want a nice tab name for it, add it here.
@@ -16,4 +17,5 @@ export const NAME_MAP = new Map<QLTool, string>([
     [QLTool.ALIAS_ADDER, "Alias Adder"],
     [QLTool.TOP_COMP, "Top Comps"],
     [QLTool.BIS, "Best In Slot"],
+    [QLTool.TRANSITIONS, "Transitions"],
 ]);

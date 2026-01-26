@@ -16,7 +16,7 @@ from flask_cors import CORS, cross_origin
 
 from tft.config import DB, IP, PORT
 from tft.queries.aliases import add_alias
-from tft.queries.comps import query_top_comps
+from tft.queries.comps import query_top_comps, query_comps
 from tft.queries.comp_traits import compute_comp_traits
 from tft.queries.items import get_item_name_map, get_recipes
 from tft.ql.util import built_from, match_score, count_match_score
@@ -338,6 +338,60 @@ def get_best_in_slot():
         build['avg_place'] = sum((i + 1) * x / total for i, x in enumerate(places)) if total > 0 else 0
 
     return {'builds': result}
+
+
+@app.route('/transitions', methods=['GET'])
+@cross_origin()
+def get_transitions():
+    """
+    Endpoint to fetch team compositions based on selected champions, levels, and minimum games.
+    WRITTEN BY CLAUDE
+
+    Args:
+        champ_ids: Comma-separated list of champion API IDs (e.g., TFT16_Teemo,TFT16_Singed)
+        levels: Comma-separated list of levels (4-10), defaults to "8"
+        min_games: Minimum games played, defaults to 100
+
+    Returns:
+        dict: Contains 'comps' list with composition data including units, avg_place, games, level, cluster, traits
+    """
+    champ_ids_param = request.args.get('champ_ids', '')
+    champ_ids: list[str] = [c.strip() for c in champ_ids_param.split(',') if c.strip()]
+
+    levels_param = request.args.get('levels', '8')
+    levels: list[int] = [int(l.strip()) for l in levels_param.split(',') if l.strip()]
+
+    min_games = int(request.args.get('min_games', '100'))
+
+    # Query composition data using the provided code snippet pattern
+    data = query_comps().map(ql.sub({
+        "units": ql.idx("units"),
+        "avg_place": ql.idx("avg_place").unary(lambda x: float(x)),
+        "level": ql.idx("level").unary(lambda x: int(x)),
+        "cluster": ql.idx("cluster"),
+        "games": ql.idx("games").unary(lambda x: int(x))
+    }))
+
+    # Filter by levels
+    data = data.filter(ql.idx('level').in_set(set(levels)))
+
+    # Filter by minimum games
+    data = data.filter(ql.idx('games').ge(min_games))
+
+    # Filter by champions if provided (compositions must contain ALL selected champions)
+    if len(champ_ids) > 0:
+        scoring_function = match_score(champ_ids)
+        data = data.filter(ql.idx('units').unary(scoring_function).eq(len(champ_ids)))
+
+    # Sort by avg_place ascending and limit results
+    data = data.sort_by(ql.idx('avg_place'), False).top(100)
+    result = data.eval()
+
+    # Add traits to each composition
+    for comp in result:
+        comp['traits'] = compute_comp_traits(comp['units'])
+
+    return {'comps': result}
 
 
 if __name__ == '__main__':

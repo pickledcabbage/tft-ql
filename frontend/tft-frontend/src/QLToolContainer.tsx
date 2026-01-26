@@ -13,6 +13,7 @@ import QLToolStreamer from "./tools/QLToolStreamer";
 import QLToolAliasAdder from "./tools/QLToolAliasAdder";
 import QLToolTopComp from "./tools/QLToolTopComp";
 import QLToolBIS from "./tools/QLToolBIS";
+import QLToolTransitions from "./tools/QLToolTransitions";
 import { useFocusManager, useFocusWithin } from 'react-aria';
 
 const styles = {
@@ -130,6 +131,8 @@ export default function QLToolContainer(props: Props) {
                 return <QLToolTopComp sessionData={props.sessionData} cachedState={props.cachedState} cacheState={(state: any) => props.cacheState(props.containerPath, state)} isFocused={props.isFocused} />
             case QLTool.BIS:
                 return <QLToolBIS sessionData={props.sessionData} cachedState={props.cachedState} cacheState={(state: any) => props.cacheState(props.containerPath, state)} isFocused={props.isFocused} />
+            case QLTool.TRANSITIONS:
+                return <QLToolTransitions sessionData={props.sessionData} cachedState={props.cachedState} cacheState={(state: any) => props.cacheState(props.containerPath, state)} isFocused={props.isFocused} />
             default:
                 throw new Error('Invalid tool type: ' + tool);
         }
