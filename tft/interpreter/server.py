@@ -1,5 +1,5 @@
 """ Run the interpreter with this command:
-poetry run python tft/interpreter/server.py
+uv run python tft/interpreter/server.py
 """
 # Import all commands and registry.
 import pymongo

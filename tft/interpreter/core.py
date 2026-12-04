@@ -1,5 +1,5 @@
 """ Run the interpreter with this command:
-poetry run python tft/interpreter/core.py
+uv run python tft/interpreter/core.py
 """
 # Import all commands and registry.
 import argparse
@@ -48,10 +48,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(
         prog='TFT Interpreter',
         description='Provides helpful commands to play TFT.')
-    parser.add_argument('-l', '--local', action='store_true')
+    parser.add_argument(
+        '-l', '--local', action='store_true',
+        help='Read MetaTFT data only from the disk cache, making no API requests.')
     args = parser.parse_args()
     if args.local:
-        # Create a local client.
-        meta.create_client(True)
+        # Offline client: serves everything from the disk cache. WRITTEN BY CLAUDE (was create_client(True))
+        meta.create_client(meta.MetaTFTClientType.OFFLINE_ONLY)
     interpreter = Interpreter()
     interpreter.run()

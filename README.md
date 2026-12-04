@@ -1,8 +1,8 @@
 # Setup Instructions
 ## Backend
-1. Install poetry off the website.
-2. Switch and install env Python 3.12
-3. Run poetry install
+1. Install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh` (or `brew install uv`)
+2. Run `uv sync` (creates `.venv` and installs dependencies, including the dev group)
+3. Run commands with `uv run`, e.g. `uv run python tft/interpreter/server.py`
 
 ## Frontend
 1. Go to frontend folder `frontend/tft-frontend`

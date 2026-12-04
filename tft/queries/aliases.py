@@ -1,11 +1,30 @@
-from tft.config import CHAMP_ALIAS_FILE, ITEM_ALIAS_FILE, TRAIT_ALIAS_FILE
+from pathlib import Path
 
 ITEM_ALIASES = None
 CHAMP_ALIASES = None
 TRAIT_ALIASES = None
 HARD_TRAIT_ALIASES = None
 
-def read_map_csv(filename: str) -> dict:
+def reset_aliases() -> None:
+    """
+    Clears the loaded alias maps so the next lookup re-reads the alias files. Called by the
+    MetaTFT client after it regenerates them.
+    WRITTEN BY CLAUDE
+    """
+    global ITEM_ALIASES, CHAMP_ALIASES, TRAIT_ALIASES
+    ITEM_ALIASES = None
+    CHAMP_ALIASES = None
+    TRAIT_ALIASES = None
+
+def check_alias_overlap(champ_aliases: dict, item_aliases: dict) -> None:
+    """
+    Makes sure item and champ aliases don't overlap.
+    WRITTEN BY CLAUDE (moved from import time)
+    """
+    for alias in champ_aliases:
+        assert alias not in item_aliases, f"Overlapping alias: {alias}"
+
+def read_map_csv(filename: str | Path) -> dict:
     """
     Takes an alias CSV file and converts it to a dictionary mapping each alias to
     the API name.
@@ -38,7 +57,8 @@ def get_champ_aliases():
     """
     global CHAMP_ALIASES
     if CHAMP_ALIASES is None:
-        CHAMP_ALIASES = read_map_csv(CHAMP_ALIAS_FILE)
+        CHAMP_ALIASES = read_map_csv(get_alias_file('champ'))
+        check_alias_overlap(CHAMP_ALIASES, get_item_aliases())
     return CHAMP_ALIASES
 
 def get_item_aliases():
@@ -47,7 +67,7 @@ def get_item_aliases():
     """
     global ITEM_ALIASES
     if ITEM_ALIASES is None:
-        ITEM_ALIASES = read_map_csv(ITEM_ALIAS_FILE)
+        ITEM_ALIASES = read_map_csv(get_alias_file('item'))
     return ITEM_ALIASES
 
 def get_trait_aliases():
@@ -59,7 +79,7 @@ def get_trait_aliases():
     """
     global TRAIT_ALIASES
     if TRAIT_ALIASES is None:
-        TRAIT_ALIASES = read_map_csv(TRAIT_ALIAS_FILE)
+        TRAIT_ALIASES = read_map_csv(get_alias_file('trait'))
     return TRAIT_ALIASES
 
 def get_hard_trait_aliases():
@@ -73,26 +93,14 @@ def get_hard_trait_aliases():
         HARD_TRAIT_ALIASES = read_map_csv('config/hard_trait_aliases.csv')
     return HARD_TRAIT_ALIASES
 
-# Make sure item and champ aliases don't overlap!
-get_item_aliases()
-get_champ_aliases()
-for alias in CHAMP_ALIASES:
-    assert alias not in ITEM_ALIASES, f"Overlapping alias: {alias}"
-for alias in ITEM_ALIASES:
-    assert alias not in CHAMP_ALIASES, f"Overlapping alias: {alias}"
-
-# Maybe ensure some trait alias guidelines?
-
-def get_alias_file(alias_type: str) -> str:
-    """Returns the file path for the given alias type."""
-    if alias_type == 'champ':
-        return CHAMP_ALIAS_FILE
-    elif alias_type == 'item':
-        return ITEM_ALIAS_FILE
-    elif alias_type == 'trait':
-        return TRAIT_ALIAS_FILE
-    else:
-        raise ValueError(f"Unknown alias type: {alias_type}")
+def get_alias_file(alias_type: str) -> Path:
+    """
+    Returns the file path for the given alias type, inside the MetaTFT client's cache folder.
+    WRITTEN BY CLAUDE (read from client cache folder)
+    """
+    # Imported here to avoid a circular import with the client.
+    from tft.client.meta import get_client
+    return get_client().alias_path(alias_type)
 
 def get_alias_dict(alias_type: str) -> dict:
     """Returns the alias dictionary for the given type."""

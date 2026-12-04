@@ -1,0 +1,1 @@
+The documents folder contains design documents and relevant information on how the system works. Please only include Markdown files and use a nested folder structure.
