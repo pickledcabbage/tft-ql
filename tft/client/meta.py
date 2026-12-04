@@ -38,7 +38,7 @@ DEFAULT_RANKS: tuple[Rank, ...] = (
 
 
 # Number of days of games used for stat queries when none is given to the client.
-DEFAULT_DAYS: int = 1
+DEFAULT_DAYS: int = 3
 # Patch used for stat queries when none is given to the client. 'current' is the latest patch.
 DEFAULT_PATCH: str = 'current'
 
